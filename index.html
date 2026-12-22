@@ -24,9 +24,44 @@
     .face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; border: 2px solid #d97706; }
     .back { background: linear-gradient(135deg, #312e81, #1e1b4b); font-size: 48px; }
     .front { background: #0f172a; transform: rotateY(180deg); }
-    .nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(15,23,42,0.96); border-top: 1px solid rgba(255,255,255,0.1); display: flex; padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); }
-    .nav-btn { flex: 1; color: #64748b; font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
-    .nav-btn.active { color: #fbbf24; }
+        .nav {
+      position: fixed;
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      left: 16px;
+      right: 16px;
+      max-width: 400px;
+      margin: 0 auto;
+      background: rgba(24, 32, 50, 0.65);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      border-radius: 32px;
+      display: flex;
+      padding: 6px;
+      z-index: 100;
+    }
+    .nav-btn {
+      flex: 1;
+      color: rgba(255, 255, 255, 0.55);
+      font-size: 11px;
+      font-weight: 500;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px 4px;
+      border-radius: 26px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .nav-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+    .nav-btn.active {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
   </style>
 </head>
 <body>
@@ -77,12 +112,25 @@
     </div>
   </div>
 
-  <div class="nav">
-    <div class="nav-btn active" onclick="go('spread', this)"><span style="font-size:20px;">🔮</span>Расклад</div>
-    <div class="nav-btn" onclick="go('daily', this)"><span style="font-size:20px;">✨</span>Карта дня</div>
-    <div class="nav-btn" onclick="go('hist', this)"><span style="font-size:20px;">📜</span>История</div>
-    <div class="nav-btn" onclick="go('prof', this)"><span style="font-size:20px;">👤</span>Профиль</div>
+    <div class="nav">
+    <div class="nav-btn active" onclick="go('spread', this)">
+      <svg viewBox="0 0 24 24"><rect x="4" y="3" width="11" height="16" rx="2"/><path d="M9 7h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9"/></svg>
+      <span>Расклад</span>
+    </div>
+    <div class="nav-btn" onclick="go('daily', this)">
+      <svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>
+      <span>Карта дня</span>
+    </div>
+    <div class="nav-btn" onclick="go('hist', this)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <span>История</span>
+    </div>
+    <div class="nav-btn" onclick="go('prof', this)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+      <span>Профиль</span>
+    </div>
   </div>
+
 
   <script>
     const tg = window.Telegram.WebApp;
