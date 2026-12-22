@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Таро Оракул</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #1e1b4b, #09090b);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+    h1 { font-size: 24px; color: #fbbf24; margin-bottom: 8px; letter-spacing: 0.5px; }
+    p.subtitle { font-size: 14px; color: #94a3b8; margin-bottom: 24px; }
+    
+    .card-container {
+      perspective: 1000px;
+      width: 210px;
+      height: 320px;
+      margin-bottom: 24px;
+      cursor: pointer;
+    }
+    .card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+    }
+    .card.flipped { transform: rotateY(180deg); }
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      border: 2px solid #d97706;
+    }
+    .card-back {
+      background: linear-gradient(135deg, #312e81, #1e1b4b);
+      font-size: 48px;
+    }
+    .card-front {
+      background: linear-gradient(180deg, #1e293b, #0f172a);
+      transform: rotateY(180deg);
+    }
+    .card-emoji { font-size: 54px; margin-bottom: 12px; }
+    .card-title { font-size: 18px; font-weight: 700; color: #fbbf24; margin-bottom: 8px; }
+    .card-desc { font-size: 13px; color: #cbd5e1; line-height: 1.4; }
+
+    button {
+      background: linear-gradient(90deg, #d97706, #f59e0b);
+      color: #09090b;
+      border: none;
+      padding: 14px 28px;
+      font-size: 16px;
+      font-weight: 700;
+      border-radius: 12px;
+      cursor: pointer;
+      width: 100%;
+      max-width: 280px;
+      box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+    }
+    button:active { transform: scale(0.98); }
+  </style>
+</head>
+<body>
+
+  <h1>✨ Карта Дня</h1>
+  <p class="subtitle" id="greeting">Нажмите на карту, чтобы узнать послание</p>
+
+  <div class="card-container" onclick="drawCard()">
+    <div class="card" id="tarotCard">
+      <div class="card-face card-back">🔮</div>
+      <div class="card-face card-front">
+        <div class="card-emoji" id="cardEmoji">🌟</div>
+        <div class="card-title" id="cardTitle">Звезда</div>
+        <div class="card-desc" id="cardDesc">Время надежды, вдохновения и верного направления.</div>
+      </div>
+    </div>
+  </div>
+
+  <button onclick="drawCard()" id="actionBtn">Вытянуть карту</button>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+    tg.ready();
+
+    if (tg.initDataUnsafe?.user?.first_name) {
+      document.getElementById('greeting').innerText = `${tg.initDataUnsafe.user.first_name}, сосредоточьтесь на вопросе`;
+    }
+
+    const deck = [
+      { emoji: "🌞", title: "Солнце", desc: "Ясность, успех и радостные события. Сегодня удача на вашей стороне." },
+      { emoji: "🌙", title: "Луна", desc: "Доверьтесь интуиции. Не всё сейчас очевидно, избегайте поспешных выводов." },
+      { emoji: "⚡", title: "Башня", desc: "Неожиданные перемены освободят место для нового. Не держитесь за старое." },
+      { emoji: "❤️", title: "Влюблённые", desc: "Важный выбор сердца и гармония в общении с близкими людьми." },
+      { emoji: "🏆", title: "Колесница", desc: "Решительный рывок вперёд. Возьмите ситуацию под свой контроль." },
+      { emoji: "⚖️", title: "Справедливость", desc: "Честный итог и баланс. Ваши прошлые решения принесут закономерный плод." },
+      { emoji: "🌟", title: "Звезда", desc: "Вдохновение, исцеление и знак того, что вы движетесь в правильном направлении." }
+    ];
+
+    let isFlipped = false;
+
+    function drawCard() {
+      if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+      const cardEl = document.getElementById('tarotCard');
+      
+      if (!isFlipped) {
+        const randomCard = deck[Math.floor(Math.random() * deck.length)];
+        document.getElementById('cardEmoji').innerText = randomCard.emoji;
+        document.getElementById('cardTitle').innerText = randomCard.title;
+        document.getElementById('cardDesc').innerText = randomCard.desc;
+        cardEl.classList.add('flipped');
+        document.getElementById('actionBtn').innerText = "Перемешать снова";
+        isFlipped = true;
+      } else {
+        cardEl.classList.remove('flipped');
+        document.getElementById('actionBtn').innerText = "Вытянуть карту";
+        isFlipped = false;
+      }
+    }
+  </script>
+</body>
+</html>
