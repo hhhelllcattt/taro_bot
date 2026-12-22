@@ -6,134 +6,145 @@
   <title>Таро Оракул</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-    body {
-      background: radial-gradient(circle at top, #1e1b4b, #09090b);
-      color: #f8fafc;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      text-align: center;
-    }
-    h1 { font-size: 24px; color: #fbbf24; margin-bottom: 8px; letter-spacing: 0.5px; }
-    p.subtitle { font-size: 14px; color: #94a3b8; margin-bottom: 24px; }
-    
-    .card-container {
-      perspective: 1000px;
-      width: 210px;
-      height: 320px;
-      margin-bottom: 24px;
-      cursor: pointer;
-    }
-    .card {
-      width: 100%;
-      height: 100%;
-      position: relative;
-      transform-style: preserve-3d;
-      transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: radial-gradient(circle at top, #1e1b4b, #09090b); color: #f8fafc; min-height: 100vh; padding: 20px 16px 90px; text-align: center; }
+    .tab { display: none; flex-direction: column; align-items: center; }
+    .tab.active { display: flex; }
+    h1 { font-size: 22px; color: #fbbf24; margin-bottom: 6px; }
+    .sub { font-size: 13px; color: #94a3b8; margin-bottom: 20px; }
+    .box { width: 100%; max-width: 380px; background: rgba(30,41,59,0.6); border: 1px solid rgba(251,191,36,0.25); border-radius: 16px; padding: 16px; margin-bottom: 14px; text-align: left; }
+    textarea { width: 100%; background: #0f172a; border: 1px solid #334155; border-radius: 12px; color: #fff; padding: 12px; font-size: 14px; height: 75px; margin-bottom: 12px; resize: none; outline: none; }
+    .btn { background: linear-gradient(90deg, #d97706, #f59e0b); color: #09090b; border: none; padding: 13px 20px; font-size: 15px; font-weight: 700; border-radius: 12px; width: 100%; max-width: 380px; cursor: pointer; }
+    .btn:active { transform: scale(0.98); }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; max-width: 380px; margin: 14px 0; }
+    .mcard { background: #1e293b; border: 1.5px solid #d97706; border-radius: 12px; padding: 12px 4px; text-align: center; }
+    .card-box { perspective: 1000px; width: 200px; height: 300px; margin-bottom: 20px; cursor: pointer; }
+    .card { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.7s; }
     .card.flipped { transform: rotateY(180deg); }
-    .card-face {
-      position: absolute;
-      width: 100%;
-      height: 100%;
-      backface-visibility: hidden;
-      border-radius: 16px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
-      border: 2px solid #d97706;
-    }
-    .card-back {
-      background: linear-gradient(135deg, #312e81, #1e1b4b);
-      font-size: 48px;
-    }
-    .card-front {
-      background: linear-gradient(180deg, #1e293b, #0f172a);
-      transform: rotateY(180deg);
-    }
-    .card-emoji { font-size: 54px; margin-bottom: 12px; }
-    .card-title { font-size: 18px; font-weight: 700; color: #fbbf24; margin-bottom: 8px; }
-    .card-desc { font-size: 13px; color: #cbd5e1; line-height: 1.4; }
-
-    button {
-      background: linear-gradient(90deg, #d97706, #f59e0b);
-      color: #09090b;
-      border: none;
-      padding: 14px 28px;
-      font-size: 16px;
-      font-weight: 700;
-      border-radius: 12px;
-      cursor: pointer;
-      width: 100%;
-      max-width: 280px;
-      box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
-    }
-    button:active { transform: scale(0.98); }
+    .face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; border: 2px solid #d97706; }
+    .back { background: linear-gradient(135deg, #312e81, #1e1b4b); font-size: 48px; }
+    .front { background: #0f172a; transform: rotateY(180deg); }
+    .nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(15,23,42,0.96); border-top: 1px solid rgba(255,255,255,0.1); display: flex; padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); }
+    .nav-btn { flex: 1; color: #64748b; font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+    .nav-btn.active { color: #fbbf24; }
   </style>
 </head>
 <body>
 
-  <h1>✨ Карта Дня</h1>
-  <p class="subtitle" id="greeting">Нажмите на карту, чтобы узнать послание</p>
+  <div id="t-spread" class="tab active">
+    <h1>🔮 Расклад Таро</h1>
+    <p class="sub">Задайте вопрос и вытяните 3 карты</p>
+    <div class="box">
+      <textarea id="qInput" placeholder="Ваш вопрос (например: Что меня ждёт в любви?)"></textarea>
+      <button class="btn" onclick="doSpread()">Разложить 3 карты</button>
+    </div>
+    <div class="grid3" id="sGrid" style="display:none;"></div>
+    <div class="box" id="sRes" style="display:none; font-size:13px; line-height:1.5;"></div>
+  </div>
 
-  <div class="card-container" onclick="drawCard()">
-    <div class="card" id="tarotCard">
-      <div class="card-face card-back">🔮</div>
-      <div class="card-face card-front">
-        <div class="card-emoji" id="cardEmoji">🌟</div>
-        <div class="card-title" id="cardTitle">Звезда</div>
-        <div class="card-desc" id="cardDesc">Время надежды, вдохновения и верного направления.</div>
+  <div id="t-daily" class="tab">
+    <h1>✨ Карта Дня</h1>
+    <p class="sub" id="greet">Нажмите на карту</p>
+    <div class="card-box" onclick="flipDaily()">
+      <div class="card" id="dCard">
+        <div class="face back">🔮</div>
+        <div class="face front">
+          <div style="font-size:48px; margin-bottom:10px;" id="dIco">🌟</div>
+          <div style="font-size:18px; font-weight:700; color:#fbbf24; margin-bottom:8px;" id="dTit">Звезда</div>
+          <div style="font-size:13px; color:#cbd5e1;" id="dTxt">Время надежды и вдохновения.</div>
+        </div>
       </div>
+    </div>
+    <button class="btn" style="max-width:250px;" onclick="flipDaily()" id="dBtn">Вытянуть карту</button>
+  </div>
+
+  <div id="t-hist" class="tab">
+    <h1>📜 История</h1>
+    <p class="sub">Ваши прошлые расклады</p>
+    <div id="hList" style="width:100%; max-width:380px;"></div>
+  </div>
+
+  <div id="t-prof" class="tab">
+    <h1>👤 Профиль</h1>
+    <p class="sub">Баланс и пополнение Stars</p>
+    <div class="box">
+      <div style="font-weight:700; font-size:16px; margin-bottom:4px;" id="uName">Искатель</div>
+      <div style="font-size:13px; color:#94a3b8;">Доступно раскладов: <b style="color:#fbbf24;">3</b></div>
+    </div>
+    <div class="box" style="display:flex; justify-content:space-between; align-items:center;">
+      <div><b>1 расклад ИИ</b><br><span style="font-size:12px; color:#94a3b8;">Глубокий разбор</span></div>
+      <button class="btn" style="width:auto; padding:8px 14px;" onclick="tg.showAlert('Скоро подключим оплату Stars!')">25 ⭐️</button>
     </div>
   </div>
 
-  <button onclick="drawCard()" id="actionBtn">Вытянуть карту</button>
+  <div class="nav">
+    <div class="nav-btn active" onclick="go('spread', this)"><span style="font-size:20px;">🔮</span>Расклад</div>
+    <div class="nav-btn" onclick="go('daily', this)"><span style="font-size:20px;">✨</span>Карта дня</div>
+    <div class="nav-btn" onclick="go('hist', this)"><span style="font-size:20px;">📜</span>История</div>
+    <div class="nav-btn" onclick="go('prof', this)"><span style="font-size:20px;">👤</span>Профиль</div>
+  </div>
 
   <script>
     const tg = window.Telegram.WebApp;
-    tg.expand();
-    tg.ready();
-
-    if (tg.initDataUnsafe?.user?.first_name) {
-      document.getElementById('greeting').innerText = `${tg.initDataUnsafe.user.first_name}, сосредоточьтесь на вопросе`;
+    tg.expand(); tg.ready();
+    const u = tg.initDataUnsafe?.user;
+    if (u?.first_name) {
+      document.getElementById('uName').innerText = u.first_name;
+      document.getElementById('greet').innerText = u.first_name + ', нажмите на карту';
     }
-
     const deck = [
-      { emoji: "🌞", title: "Солнце", desc: "Ясность, успех и радостные события. Сегодня удача на вашей стороне." },
-      { emoji: "🌙", title: "Луна", desc: "Доверьтесь интуиции. Не всё сейчас очевидно, избегайте поспешных выводов." },
-      { emoji: "⚡", title: "Башня", desc: "Неожиданные перемены освободят место для нового. Не держитесь за старое." },
-      { emoji: "❤️", title: "Влюблённые", desc: "Важный выбор сердца и гармония в общении с близкими людьми." },
-      { emoji: "🏆", title: "Колесница", desc: "Решительный рывок вперёд. Возьмите ситуацию под свой контроль." },
-      { emoji: "⚖️", title: "Справедливость", desc: "Честный итог и баланс. Ваши прошлые решения принесут закономерный плод." },
-      { emoji: "🌟", title: "Звезда", desc: "Вдохновение, исцеление и знак того, что вы движетесь в правильном направлении." }
+      { i: "🌞", t: "Солнце", d: "Ясность, успех и радость." },
+      { i: "🌙", t: "Луна", d: "Доверьтесь интуиции." },
+      { i: "⚡", t: "Башня", d: "Перемены к лучшему." },
+      { i: "❤️", t: "Влюблённые", d: "Выбор сердца и гармония." },
+      { i: "🏆", t: "Колесница", d: "Решительный рывок вперёд." },
+      { i: "⚖️", t: "Справедливость", d: "Честный итог и баланс." },
+      { i: "🌟", t: "Звезда", d: "Вдохновение и верный путь." }
     ];
-
-    let isFlipped = false;
-
-    function drawCard() {
+    function go(id, el) {
+      if (tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(x => x.classList.remove('active'));
+      document.getElementById('t-' + id).classList.add('active');
+      el.classList.add('active');
+      if (id === 'hist') showHist();
+    }
+    function doSpread() {
       if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
-      const cardEl = document.getElementById('tarotCard');
-      
-      if (!isFlipped) {
-        const randomCard = deck[Math.floor(Math.random() * deck.length)];
-        document.getElementById('cardEmoji').innerText = randomCard.emoji;
-        document.getElementById('cardTitle').innerText = randomCard.title;
-        document.getElementById('cardDesc').innerText = randomCard.desc;
-        cardEl.classList.add('flipped');
-        document.getElementById('actionBtn').innerText = "Перемешать снова";
-        isFlipped = true;
+      const q = document.getElementById('qInput').value.trim() || "Совет на ситуацию";
+      const picks = [...deck].sort(() => 0.5 - Math.random()).slice(0, 3);
+      const pos = ["Суть", "Сейчас", "Итог"];
+      const grid = document.getElementById('sGrid');
+      grid.style.display = 'grid';
+      grid.innerHTML = picks.map((c, idx) => `<div class="mcard"><div style="font-size:10px;color:#94a3b8;">${pos[idx]}</div><div style="font-size:26px;margin:6px 0;">${c.i}</div><div style="font-size:12px;font-weight:700;color:#fbbf24;">${c.t}</div></div>`).join('');
+      const res = document.getElementById('sRes');
+      res.style.display = 'block';
+      res.innerHTML = `<b style="color:#fbbf24;">Вопрос:</b> ${q}<br><br>Выпали: <b>${picks.map(x=>x.t).join(', ')}</b>. На следующем шаге сюда подключим живой ИИ-разбор!`;
+      const h = JSON.parse(localStorage.getItem('th') || '[]');
+      h.unshift({ q, c: picks.map(x=>x.t).join(', ') });
+      localStorage.setItem('th', JSON.stringify(h.slice(0, 10)));
+    }
+    let flipped = false;
+    function flipDaily() {
+      if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+      const c = document.getElementById('dCard');
+      if (!flipped) {
+        const r = deck[Math.floor(Math.random() * deck.length)];
+        document.getElementById('dIco').innerText = r.i;
+        document.getElementById('dTit').innerText = r.t;
+        document.getElementById('dTxt').innerText = r.d;
+        c.classList.add('flipped');
+        document.getElementById('dBtn').innerText = "Перемешать";
+        flipped = true;
       } else {
-        cardEl.classList.remove('flipped');
-        document.getElementById('actionBtn').innerText = "Вытянуть карту";
-        isFlipped = false;
+        c.classList.remove('flipped');
+        document.getElementById('dBtn').innerText = "Вытянуть карту";
+        flipped = false;
       }
+    }
+    function showHist() {
+      const h = JSON.parse(localStorage.getItem('th') || '[]');
+      document.getElementById('hList').innerHTML = h.length ? h.map(x => `<div class="box"><b style="color:#fbbf24;">${x.q}</b><br><span style="font-size:12px;">🃏 ${x.c}</span></div>`).join('') : '<p class="sub">Пока пусто</p>';
     }
   </script>
 </body>
